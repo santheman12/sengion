@@ -1,0 +1,19 @@
+export { GuardCache } from './cache';
+export { compileFlow } from './compile';
+export { FlowEngine } from './engine';
+export { evaluate, resolveExpr } from './evaluate';
+export { validateFlow } from './validate';
+export type {
+  ComparisonOperator,
+  Context,
+  Expr,
+  Flow,
+  Node,
+  Predicate,
+  PublishedFlowBundle,
+  SessionState,
+  TerminalId,
+  Transition,
+  ValidationError,
+  ValidationResult
+} from './types';
