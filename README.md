@@ -67,6 +67,33 @@ console.log(next.currentId); // "plan"
 - `validateFlow(flow)`
 - `compileFlow(flow)`
 - `GuardCache`
+- Engine errors:
+  - `FlowEngineError`
+  - `SessionTerminatedError`
+  - `NoMatchingTransitionError`
+  - `NodeNotInPathError`
+  - `CurrentNodeMissingError`
+
+## Contract Notes
+
+- Equality predicates use strict JavaScript equality (`===` / `!==`).
+- `Flow.terminals` accepts any iterable of terminal ids, including arrays and sets.
+- `computed` expressions are app-injected context values and are not validated against flow node ids.
+- `ref` expressions and `answered` predicates must reference declared node ids for `validateFlow()` to pass.
+- Terminal ids are not appended to `path`; terminal sessions preserve the last realized node as `currentId`.
+
+## Validation
+
+`validateFlow()` returns `{ valid, errors }` and reports authoring-time graph issues:
+
+- `MISSING_ENTRY`
+- `MISSING_NODE`
+- `ORPHAN_NODE`
+- `DEAD_END`
+- `MISSING_DEFAULT`
+- `DUPLICATE_PRIORITY`
+- `UNKNOWN_PREDICATE_REF`
+- `CYCLE`
 
 ## Design Boundaries
 

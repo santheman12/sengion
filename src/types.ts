@@ -58,7 +58,10 @@ export type ValidationError =
   | { type: 'ORPHAN_NODE'; nodeId: string }
   | { type: 'DEAD_END'; nodeId: string }
   | { type: 'MISSING_NODE'; nodeId: string; referencedBy: string }
-  | { type: 'MISSING_DEFAULT'; nodeId: string };
+  | { type: 'MISSING_DEFAULT'; nodeId: string }
+  | { type: 'MISSING_ENTRY'; nodeId: string }
+  | { type: 'DUPLICATE_PRIORITY'; nodeId: string; priority: number }
+  | { type: 'UNKNOWN_PREDICATE_REF'; nodeId: string; referencedBy: string };
 
 export interface PublishedFlowBundle<TPayload = unknown> {
   flow: Flow<TPayload>;

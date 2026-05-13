@@ -1,4 +1,10 @@
 import { evaluate } from './evaluate';
+import {
+  CurrentNodeMissingError,
+  NoMatchingTransitionError,
+  NodeNotInPathError,
+  SessionTerminatedError
+} from './errors';
 import type { Context, Flow, Node, SessionState, TerminalId } from './types';
 
 export class FlowEngine<TPayload = unknown> {
@@ -23,7 +29,7 @@ export class FlowEngine<TPayload = unknown> {
 
   advance(session: SessionState, event: unknown): SessionState {
     if (session.status === 'terminal') {
-      throw new Error('Session already terminated');
+      throw new SessionTerminatedError();
     }
 
     const next: SessionState = {
@@ -49,13 +55,13 @@ export class FlowEngine<TPayload = unknown> {
       }
     }
 
-    throw new Error(`No matching transition from node ${session.currentId}`);
+    throw new NoMatchingTransitionError(session.currentId);
   }
 
   revise(session: SessionState, nodeId: string, newEvent: unknown): SessionState {
     const idx = session.path.indexOf(nodeId);
     if (idx === -1) {
-      throw new Error(`Node ${nodeId} not in realized path`);
+      throw new NodeNotInPathError(nodeId);
     }
 
     const newPath = session.path.slice(0, idx + 1);
@@ -95,7 +101,7 @@ export class FlowEngine<TPayload = unknown> {
   currentNode(session: SessionState): Node<TPayload> {
     const node = this.#flow.nodes[session.currentId];
     if (!node) {
-      throw new Error(`Current node ${session.currentId} does not exist`);
+      throw new CurrentNodeMissingError(session.currentId);
     }
 
     return node;

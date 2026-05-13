@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { FlowEngine } from '../src/engine';
+import {
+  CurrentNodeMissingError,
+  NoMatchingTransitionError,
+  NodeNotInPathError,
+  SessionTerminatedError
+} from '../src/errors';
 import type { Flow } from '../src/types';
 
 interface StepPayload {
@@ -110,5 +116,22 @@ describe('FlowEngine', () => {
     expect(injected.context).toEqual({ 'user.plan': 'team' });
     expect(engine.isVisible(engine.advance(initial, 17), 'plan')).toBe(false);
     expect(engine.currentNode(initial)).toEqual(flow.nodes.age);
+  });
+
+  test('throws typed errors for invalid session operations', () => {
+    const engine = new FlowEngine(flow);
+    const terminal = engine.advance(engine.createSession(), 16);
+
+    expect(() => engine.advance(terminal, 'ignored')).toThrow(SessionTerminatedError);
+    expect(() => engine.revise(engine.createSession(), 'missing', 'ignored')).toThrow(NodeNotInPathError);
+    expect(() =>
+      new FlowEngine({
+        ...flow,
+        transitions: []
+      }).advance(engine.createSession(), 21)
+    ).toThrow(NoMatchingTransitionError);
+    expect(() => engine.currentNode({ ...engine.createSession(), currentId: 'missing' })).toThrow(
+      CurrentNodeMissingError
+    );
   });
 });

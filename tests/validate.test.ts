@@ -57,4 +57,41 @@ describe('validateFlow', () => {
       ])
     );
   });
+
+  test('reports missing entry, duplicate transition priorities, and unknown predicate refs', () => {
+    const invalid: Flow = {
+      ...baseFlow,
+      entryId: 'missing-entry',
+      transitions: [
+        {
+          from: 'a',
+          to: 'b',
+          priority: 0,
+          condition: {
+            op: 'and',
+            operands: [
+              { op: 'answered', nodeId: 'ghost-answer' },
+              {
+                op: 'eq',
+                left: { kind: 'ref', nodeId: 'ghost-ref' },
+                right: { kind: 'computed', key: 'external-score' }
+              }
+            ]
+          }
+        },
+        { from: 'a', to: 'c', priority: 0, condition: null },
+        { from: 'b', to: '__END__', priority: 0, condition: null },
+        { from: 'c', to: '__END__', priority: 0, condition: null }
+      ]
+    };
+
+    expect(validateFlow(invalid).errors).toEqual(
+      expect.arrayContaining([
+        { type: 'MISSING_ENTRY', nodeId: 'missing-entry' },
+        { type: 'DUPLICATE_PRIORITY', nodeId: 'a', priority: 0 },
+        { type: 'UNKNOWN_PREDICATE_REF', nodeId: 'ghost-answer', referencedBy: 'a' },
+        { type: 'UNKNOWN_PREDICATE_REF', nodeId: 'ghost-ref', referencedBy: 'a' }
+      ])
+    );
+  });
 });

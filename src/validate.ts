@@ -1,9 +1,14 @@
-import type { Flow, TerminalId, ValidationError, ValidationResult } from './types';
+import type { Expr, Flow, Predicate, TerminalId, ValidationError, ValidationResult } from './types';
 
 export function validateFlow<TPayload>(flow: Flow<TPayload>): ValidationResult {
   const errors: ValidationError[] = [];
   const nodeIds = Object.keys(flow.nodes);
+  const nodeIdSet = new Set(nodeIds);
   const terminals = new Set<TerminalId>(flow.terminals);
+
+  if (!nodeIdSet.has(flow.entryId)) {
+    errors.push({ type: 'MISSING_ENTRY', nodeId: flow.entryId });
+  }
 
   const inDegree: Record<string, number> = {};
   const adj: Record<string, string[]> = {};
@@ -14,6 +19,8 @@ export function validateFlow<TPayload>(flow: Flow<TPayload>): ValidationResult {
   }
 
   for (const transition of flow.transitions) {
+    collectPredicateRefErrors(transition.condition, transition.from, nodeIdSet, errors);
+
     if (!flow.nodes[transition.from]) {
       errors.push({ type: 'MISSING_NODE', nodeId: transition.from, referencedBy: transition.from });
       continue;
@@ -83,6 +90,15 @@ export function validateFlow<TPayload>(flow: Flow<TPayload>): ValidationResult {
 
   for (const id of nodeIds) {
     const outgoing = flow.transitions.filter(transition => transition.from === id);
+    const seenPriorities = new Set<number>();
+
+    for (const transition of outgoing) {
+      if (seenPriorities.has(transition.priority)) {
+        errors.push({ type: 'DUPLICATE_PRIORITY', nodeId: id, priority: transition.priority });
+      }
+      seenPriorities.add(transition.priority);
+    }
+
     if (outgoing.length === 0) {
       errors.push({ type: 'DEAD_END', nodeId: id });
     }
@@ -94,4 +110,53 @@ export function validateFlow<TPayload>(flow: Flow<TPayload>): ValidationResult {
   }
 
   return { valid: errors.length === 0, errors };
+}
+
+function collectPredicateRefErrors(
+  predicate: Predicate | null,
+  referencedBy: string,
+  nodeIds: ReadonlySet<string>,
+  errors: ValidationError[]
+): void {
+  if (!predicate) {
+    return;
+  }
+
+  switch (predicate.op) {
+    case 'eq':
+    case 'neq':
+    case 'gt':
+    case 'gte':
+    case 'lt':
+    case 'lte':
+    case 'contains':
+      collectExprRefError(predicate.left, referencedBy, nodeIds, errors);
+      collectExprRefError(predicate.right, referencedBy, nodeIds, errors);
+      break;
+    case 'answered':
+      if (!nodeIds.has(predicate.nodeId)) {
+        errors.push({ type: 'UNKNOWN_PREDICATE_REF', nodeId: predicate.nodeId, referencedBy });
+      }
+      break;
+    case 'and':
+    case 'or':
+      for (const operand of predicate.operands) {
+        collectPredicateRefErrors(operand, referencedBy, nodeIds, errors);
+      }
+      break;
+    case 'not':
+      collectPredicateRefErrors(predicate.operand, referencedBy, nodeIds, errors);
+      break;
+  }
+}
+
+function collectExprRefError(
+  expr: Expr,
+  referencedBy: string,
+  nodeIds: ReadonlySet<string>,
+  errors: ValidationError[]
+): void {
+  if (expr.kind === 'ref' && !nodeIds.has(expr.nodeId)) {
+    errors.push({ type: 'UNKNOWN_PREDICATE_REF', nodeId: expr.nodeId, referencedBy });
+  }
 }
