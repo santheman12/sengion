@@ -92,6 +92,21 @@ describe('FlowEngine', () => {
     });
   });
 
+  test('commits context values and advances once', () => {
+    const engine = new FlowEngine(flow);
+    const next = engine.commitAndAdvance(engine.createSession(), {
+      age: 21,
+      plan: 'pro'
+    });
+
+    expect(next).toMatchObject({
+      currentId: 'plan',
+      path: ['age', 'plan'],
+      context: { age: 21, plan: 'pro' },
+      status: 'active'
+    });
+  });
+
   test('revise truncates downstream path and context before replaying from the changed node', () => {
     const engine = new FlowEngine(flow);
     const session = engine.advance(engine.advance(engine.createSession(), 21), 'pro');

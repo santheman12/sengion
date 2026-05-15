@@ -32,13 +32,26 @@ export class FlowEngine<TPayload = unknown> {
       throw new SessionTerminatedError();
     }
 
-    const next: SessionState = {
+    return this.advanceFromCommittedContext({
       ...session,
       context: { ...session.context, [session.currentId]: event }
-    };
+    });
+  }
 
+  commitAndAdvance(session: SessionState, values: Context): SessionState {
+    if (session.status === 'terminal') {
+      throw new SessionTerminatedError();
+    }
+
+    return this.advanceFromCommittedContext({
+      ...session,
+      context: { ...session.context, ...values }
+    });
+  }
+
+  private advanceFromCommittedContext(next: SessionState): SessionState {
     const outgoing = this.#flow.transitions
-      .filter(transition => transition.from === session.currentId)
+      .filter(transition => transition.from === next.currentId)
       .sort((a, b) => a.priority - b.priority);
 
     for (const transition of outgoing) {
@@ -55,7 +68,7 @@ export class FlowEngine<TPayload = unknown> {
       }
     }
 
-    throw new NoMatchingTransitionError(session.currentId);
+    throw new NoMatchingTransitionError(next.currentId);
   }
 
   revise(session: SessionState, nodeId: string, newEvent: unknown): SessionState {
