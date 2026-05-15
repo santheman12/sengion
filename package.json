@@ -1,39 +1,18 @@
 {
-  "name": "sengion",
-  "version": "0.1.0",
-  "description": "Domain-agnostic conditional flow engine for stateful DAG traversal.",
-  "license": "MIT",
-  "author": "Sankalp Varshney",
+  "name": "sengion-repo",
+  "private": true,
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
+  "workspaces": [
+    "packages/core",
+    "packages/adapter"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --clean",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
-  "keywords": [
-    "flow",
-    "dag",
-    "branching",
-    "state-machine",
-    "typescript"
-  ],
   "devDependencies": {
     "@eslint/js": "^9.26.0",
     "eslint": "^9.26.0",

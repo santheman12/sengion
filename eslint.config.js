@@ -5,7 +5,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    ignores: ['dist/**', 'coverage/**']
+    ignores: ['dist/**', 'packages/*/dist/**', 'coverage/**']
   },
   {
     files: ['**/*.ts'],
