@@ -24,7 +24,7 @@ const flow: Flow<StepPayload> = {
       payload: { label: 'Plan' },
       guard: {
         op: 'gte',
-        left: { kind: 'ref', nodeId: 'age' },
+        left: { kind: 'ref', key: 'age' },
         right: { kind: 'literal', value: 18 }
       }
     },
@@ -37,7 +37,7 @@ const flow: Flow<StepPayload> = {
       priority: 0,
       condition: {
         op: 'lt',
-        left: { kind: 'ref', nodeId: 'age' },
+        left: { kind: 'ref', key: 'age' },
         right: { kind: 'literal', value: 18 }
       }
     },
@@ -48,7 +48,7 @@ const flow: Flow<StepPayload> = {
       priority: 0,
       condition: {
         op: 'eq',
-        left: { kind: 'ref', nodeId: 'plan' },
+        left: { kind: 'ref', key: 'plan' },
         right: { kind: 'literal', value: 'pro' }
       }
     },

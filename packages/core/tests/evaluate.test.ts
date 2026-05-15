@@ -13,17 +13,17 @@ describe('evaluate', () => {
 
   test('compares literal, ref, and computed expressions', () => {
     expect(resolveExpr({ kind: 'literal', value: 'pro' }, context)).toBe('pro');
-    expect(resolveExpr({ kind: 'ref', nodeId: 'age' }, context)).toBe(42);
+    expect(resolveExpr({ kind: 'ref', key: 'age' }, context)).toBe(42);
     expect(resolveExpr({ kind: 'computed', key: 'score' }, context)).toBe(7);
-    expect(resolveExpr({ kind: 'ref', nodeId: 'missing' }, context)).toBeNull();
+    expect(resolveExpr({ kind: 'ref', key: 'missing' }, context)).toBeNull();
   });
 
   test('evaluates comparison predicates', () => {
     const predicates: Predicate[] = [
-      { op: 'eq', left: { kind: 'ref', nodeId: 'plan' }, right: { kind: 'literal', value: 'pro' } },
-      { op: 'neq', left: { kind: 'ref', nodeId: 'plan' }, right: { kind: 'literal', value: 'free' } },
-      { op: 'gt', left: { kind: 'ref', nodeId: 'age' }, right: { kind: 'literal', value: 18 } },
-      { op: 'gte', left: { kind: 'ref', nodeId: 'age' }, right: { kind: 'literal', value: 42 } },
+      { op: 'eq', left: { kind: 'ref', key: 'plan' }, right: { kind: 'literal', value: 'pro' } },
+      { op: 'neq', left: { kind: 'ref', key: 'plan' }, right: { kind: 'literal', value: 'free' } },
+      { op: 'gt', left: { kind: 'ref', key: 'age' }, right: { kind: 'literal', value: 18 } },
+      { op: 'gte', left: { kind: 'ref', key: 'age' }, right: { kind: 'literal', value: 42 } },
       { op: 'lt', left: { kind: 'computed', key: 'score' }, right: { kind: 'literal', value: 10 } },
       { op: 'lte', left: { kind: 'computed', key: 'score' }, right: { kind: 'literal', value: 7 } }
     ];
@@ -37,15 +37,15 @@ describe('evaluate', () => {
         {
           op: 'and',
           operands: [
-            { op: 'answered', nodeId: 'age' },
+            { op: 'answered', key: 'age' },
             {
               op: 'contains',
-              left: { kind: 'ref', nodeId: 'roles' },
+              left: { kind: 'ref', key: 'roles' },
               right: { kind: 'literal', value: 'admin' }
             },
             {
               op: 'not',
-              operand: { op: 'answered', nodeId: 'empty' }
+              operand: { op: 'answered', key: 'empty' }
             }
           ]
         },

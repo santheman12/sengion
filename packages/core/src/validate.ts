@@ -1,9 +1,21 @@
-import type { Expr, Flow, Predicate, TerminalId, ValidationError, ValidationResult } from './types';
+import type {
+  Expr,
+  Flow,
+  Predicate,
+  TerminalId,
+  ValidationError,
+  ValidationOptions,
+  ValidationResult
+} from './types';
 
-export function validateFlow<TPayload>(flow: Flow<TPayload>): ValidationResult {
+export function validateFlow<TPayload>(
+  flow: Flow<TPayload>,
+  options: ValidationOptions = {}
+): ValidationResult {
   const errors: ValidationError[] = [];
   const nodeIds = Object.keys(flow.nodes);
   const nodeIdSet = new Set(nodeIds);
+  const knownContextKeys = new Set([...nodeIds, ...(options.contextKeys ?? [])]);
   const terminals = new Set<TerminalId>(flow.terminals);
 
   if (!nodeIdSet.has(flow.entryId)) {
@@ -19,7 +31,7 @@ export function validateFlow<TPayload>(flow: Flow<TPayload>): ValidationResult {
   }
 
   for (const transition of flow.transitions) {
-    collectPredicateRefErrors(transition.condition, transition.from, nodeIdSet, errors);
+    collectPredicateRefErrors(transition.condition, transition.from, knownContextKeys, errors);
 
     if (!flow.nodes[transition.from]) {
       errors.push({ type: 'MISSING_NODE', nodeId: transition.from, referencedBy: transition.from });
@@ -115,7 +127,7 @@ export function validateFlow<TPayload>(flow: Flow<TPayload>): ValidationResult {
 function collectPredicateRefErrors(
   predicate: Predicate | null,
   referencedBy: string,
-  nodeIds: ReadonlySet<string>,
+  contextKeys: ReadonlySet<string>,
   errors: ValidationError[]
 ): void {
   if (!predicate) {
@@ -130,22 +142,22 @@ function collectPredicateRefErrors(
     case 'lt':
     case 'lte':
     case 'contains':
-      collectExprRefError(predicate.left, referencedBy, nodeIds, errors);
-      collectExprRefError(predicate.right, referencedBy, nodeIds, errors);
+      collectExprRefError(predicate.left, referencedBy, contextKeys, errors);
+      collectExprRefError(predicate.right, referencedBy, contextKeys, errors);
       break;
     case 'answered':
-      if (!nodeIds.has(predicate.nodeId)) {
-        errors.push({ type: 'UNKNOWN_PREDICATE_REF', nodeId: predicate.nodeId, referencedBy });
+      if (!contextKeys.has(predicate.key)) {
+        errors.push({ type: 'UNKNOWN_PREDICATE_REF', key: predicate.key, referencedBy });
       }
       break;
     case 'and':
     case 'or':
       for (const operand of predicate.operands) {
-        collectPredicateRefErrors(operand, referencedBy, nodeIds, errors);
+        collectPredicateRefErrors(operand, referencedBy, contextKeys, errors);
       }
       break;
     case 'not':
-      collectPredicateRefErrors(predicate.operand, referencedBy, nodeIds, errors);
+      collectPredicateRefErrors(predicate.operand, referencedBy, contextKeys, errors);
       break;
   }
 }
@@ -153,10 +165,10 @@ function collectPredicateRefErrors(
 function collectExprRefError(
   expr: Expr,
   referencedBy: string,
-  nodeIds: ReadonlySet<string>,
+  contextKeys: ReadonlySet<string>,
   errors: ValidationError[]
 ): void {
-  if (expr.kind === 'ref' && !nodeIds.has(expr.nodeId)) {
-    errors.push({ type: 'UNKNOWN_PREDICATE_REF', nodeId: expr.nodeId, referencedBy });
+  if (expr.kind === 'ref' && !contextKeys.has(expr.key)) {
+    errors.push({ type: 'UNKNOWN_PREDICATE_REF', key: expr.key, referencedBy });
   }
 }

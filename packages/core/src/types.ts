@@ -1,7 +1,7 @@
 export type ComparisonOperator = 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte';
 
 export type Expr =
-  | { kind: 'ref'; nodeId: string }
+  | { kind: 'ref'; key: string }
   | { kind: 'literal'; value: unknown }
   | { kind: 'computed'; key: string };
 
@@ -10,7 +10,7 @@ export type Predicate =
   | { op: 'and' | 'or'; operands: Predicate[] }
   | { op: 'not'; operand: Predicate }
   | { op: 'contains'; left: Expr; right: Expr }
-  | { op: 'answered'; nodeId: string };
+  | { op: 'answered'; key: string };
 
 export interface Node<TPayload = unknown> {
   id: string;
@@ -61,7 +61,11 @@ export type ValidationError =
   | { type: 'MISSING_DEFAULT'; nodeId: string }
   | { type: 'MISSING_ENTRY'; nodeId: string }
   | { type: 'DUPLICATE_PRIORITY'; nodeId: string; priority: number }
-  | { type: 'UNKNOWN_PREDICATE_REF'; nodeId: string; referencedBy: string };
+  | { type: 'UNKNOWN_PREDICATE_REF'; key: string; referencedBy: string };
+
+export interface ValidationOptions {
+  contextKeys?: Iterable<string>;
+}
 
 export interface PublishedFlowBundle<TPayload = unknown> {
   flow: Flow<TPayload>;

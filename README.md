@@ -43,7 +43,7 @@ const flow: Flow<{ label: string }> = {
       priority: 0,
       condition: {
         op: 'lt',
-        left: { kind: 'ref', nodeId: 'age' },
+        left: { kind: 'ref', key: 'age' },
         right: { kind: 'literal', value: 18 }
       }
     },
@@ -79,7 +79,7 @@ console.log(next.currentId); // "plan"
 - Equality predicates use strict JavaScript equality (`===` / `!==`).
 - `Flow.terminals` accepts any iterable of terminal ids, including arrays and sets.
 - `computed` expressions are app-injected context values and are not validated against flow node ids.
-- `ref` expressions and `answered` predicates must reference declared node ids for `validateFlow()` to pass.
+- `ref` expressions and `answered` predicates read flat context keys. By default, `validateFlow()` accepts node ids as context keys; pass `contextKeys` to validate app- or adapter-owned keys.
 - Terminal ids are not appended to `path`; terminal sessions preserve the last realized node as `currentId`.
 
 ## Validation

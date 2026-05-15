@@ -17,7 +17,7 @@ const baseFlow: Flow = {
       from: 'a',
       to: 'b',
       priority: 0,
-      condition: { op: 'eq', left: { kind: 'ref', nodeId: 'a' }, right: { kind: 'literal', value: 'next' } }
+      condition: { op: 'eq', left: { kind: 'ref', key: 'a' }, right: { kind: 'literal', value: 'next' } }
     },
     { from: 'a', to: 'c', priority: 1, condition: null },
     { from: 'b', to: '__END__', priority: 0, condition: null },
@@ -40,8 +40,8 @@ describe('validateFlow', () => {
         orphan: { id: 'orphan', payload: null }
       },
       transitions: [
-        { from: 'a', to: 'b', priority: 0, condition: { op: 'answered', nodeId: 'a' } },
-        { from: 'a', to: 'missing', priority: 1, condition: { op: 'answered', nodeId: 'b' } },
+        { from: 'a', to: 'b', priority: 0, condition: { op: 'answered', key: 'a' } },
+        { from: 'a', to: 'missing', priority: 1, condition: { op: 'answered', key: 'b' } },
         { from: 'b', to: 'c', priority: 0, condition: null },
         { from: 'c', to: 'b', priority: 0, condition: null }
       ]
@@ -70,10 +70,10 @@ describe('validateFlow', () => {
           condition: {
             op: 'and',
             operands: [
-              { op: 'answered', nodeId: 'ghost-answer' },
+              { op: 'answered', key: 'ghost-answer' },
               {
                 op: 'eq',
-                left: { kind: 'ref', nodeId: 'ghost-ref' },
+                left: { kind: 'ref', key: 'ghost-ref' },
                 right: { kind: 'computed', key: 'external-score' }
               }
             ]
@@ -89,9 +89,28 @@ describe('validateFlow', () => {
       expect.arrayContaining([
         { type: 'MISSING_ENTRY', nodeId: 'missing-entry' },
         { type: 'DUPLICATE_PRIORITY', nodeId: 'a', priority: 0 },
-        { type: 'UNKNOWN_PREDICATE_REF', nodeId: 'ghost-answer', referencedBy: 'a' },
-        { type: 'UNKNOWN_PREDICATE_REF', nodeId: 'ghost-ref', referencedBy: 'a' }
+        { type: 'UNKNOWN_PREDICATE_REF', key: 'ghost-answer', referencedBy: 'a' },
+        { type: 'UNKNOWN_PREDICATE_REF', key: 'ghost-ref', referencedBy: 'a' }
       ])
     );
+  });
+
+  test('accepts predicate refs declared as external context keys', () => {
+    const external: Flow = {
+      ...baseFlow,
+      transitions: [
+        {
+          from: 'a',
+          to: 'b',
+          priority: 0,
+          condition: { op: 'eq', left: { kind: 'ref', key: 'item.answer' }, right: { kind: 'literal', value: 'yes' } }
+        },
+        { from: 'a', to: 'c', priority: 1, condition: null },
+        { from: 'b', to: '__END__', priority: 0, condition: null },
+        { from: 'c', to: '__END__', priority: 0, condition: null }
+      ]
+    };
+
+    expect(validateFlow(external, { contextKeys: ['item.answer'] })).toEqual({ valid: true, errors: [] });
   });
 });

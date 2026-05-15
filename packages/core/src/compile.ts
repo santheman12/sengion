@@ -63,7 +63,7 @@ function staticBranches<TPayload>(flow: Flow<TPayload>): Record<string, Record<s
   return branches;
 }
 
-function simpleLiteralBranch(predicate: Predicate | null): { nodeId: string; value: unknown } | null {
+function simpleLiteralBranch(predicate: Predicate | null): { key: string; value: unknown } | null {
   if (predicate?.op !== 'eq') {
     return null;
   }
@@ -76,9 +76,9 @@ function simpleLiteralBranch(predicate: Predicate | null): { nodeId: string; val
   return refLiteralPair(predicate.right, predicate.left);
 }
 
-function refLiteralPair(maybeRef: Expr, maybeLiteral: Expr): { nodeId: string; value: unknown } | null {
+function refLiteralPair(maybeRef: Expr, maybeLiteral: Expr): { key: string; value: unknown } | null {
   if (maybeRef.kind === 'ref' && maybeLiteral.kind === 'literal') {
-    return { nodeId: maybeRef.nodeId, value: maybeLiteral.value };
+    return { key: maybeRef.key, value: maybeLiteral.value };
   }
 
   return null;
@@ -113,7 +113,7 @@ function collectPredicateDeps(predicate: Predicate): Set<string> {
       collectExprDeps(predicate.right, deps);
       break;
     case 'answered':
-      deps.add(predicate.nodeId);
+      deps.add(predicate.key);
       break;
     case 'and':
     case 'or':
@@ -136,7 +136,7 @@ function collectPredicateDeps(predicate: Predicate): Set<string> {
 function collectExprDeps(expr: Expr, deps: Set<string>): void {
   switch (expr.kind) {
     case 'ref':
-      deps.add(expr.nodeId);
+      deps.add(expr.key);
       break;
     case 'computed':
       deps.add(expr.key);

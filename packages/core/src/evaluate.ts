@@ -19,7 +19,7 @@ export function evaluate(pred: Predicate, context: Context): boolean {
       return Array.isArray(left) && left.includes(resolveExpr(pred.right, context));
     }
     case 'answered':
-      return context[pred.nodeId] != null;
+      return context[pred.key] != null;
     case 'and':
       return pred.operands.every(operand => evaluate(operand, context));
     case 'or':
@@ -34,7 +34,7 @@ export function resolveExpr(expr: Expr, context: Context): unknown {
     case 'literal':
       return expr.value;
     case 'ref':
-      return context[expr.nodeId] ?? null;
+      return context[expr.key] ?? null;
     case 'computed':
       return context[expr.key] ?? null;
   }

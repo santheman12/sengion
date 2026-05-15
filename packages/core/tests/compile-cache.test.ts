@@ -16,7 +16,7 @@ const flow: Flow = {
       guard: {
         op: 'and',
         operands: [
-          { op: 'answered', nodeId: 'plan' },
+          { op: 'answered', key: 'plan' },
           { op: 'eq', left: { kind: 'computed', key: 'score' }, right: { kind: 'literal', value: 10 } }
         ]
       }
@@ -28,7 +28,7 @@ const flow: Flow = {
       from: 'plan',
       to: 'pro',
       priority: 0,
-      condition: { op: 'eq', left: { kind: 'ref', nodeId: 'plan' }, right: { kind: 'literal', value: 'pro' } }
+      condition: { op: 'eq', left: { kind: 'ref', key: 'plan' }, right: { kind: 'literal', value: 'pro' } }
     },
     { from: 'plan', to: 'fallback', priority: 1, condition: null },
     { from: 'pro', to: '__END__', priority: 0, condition: null },
@@ -54,7 +54,7 @@ describe('compileFlow and GuardCache', () => {
   test('reuses cached guard values until dependencies change', () => {
     const cache = new GuardCache();
     let evaluations = 0;
-    const guard = { op: 'answered', nodeId: 'plan' } as const;
+    const guard = { op: 'answered', key: 'plan' } as const;
     const evaluator = () => {
       evaluations += 1;
       return true;

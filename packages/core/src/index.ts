@@ -22,5 +22,6 @@ export type {
   TerminalId,
   Transition,
   ValidationError,
+  ValidationOptions,
   ValidationResult
 } from './types';
